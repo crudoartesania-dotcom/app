@@ -1,0 +1,77 @@
+<div class="admin-panel">
+  <h2>Administrar Vendedores</h2>
+
+  <div class="alert" *ngIf="message" [class.success]="messageType === 'success'" [class.error]="messageType === 'error'">{{ message }}</div>
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="vendor-form">
+    <div class="row">
+      <label>DNI</label>
+      <input type="text" formControlName="dni" />
+    </div>
+    <div class="row">
+      <label>Nombre</label>
+      <input type="text" formControlName="nombre" />
+    </div>
+    <div class="row">
+      <label>Apellido</label>
+      <input type="text" formControlName="apellido" />
+    </div>
+    <div class="row">
+      <label>Teléfono</label>
+      <input type="text" formControlName="telefono" />
+    </div>
+    <div class="row">
+      <label>Contraseña</label>
+      <input type="password" formControlName="password" />
+    </div>
+    <div class="row">
+      <label>Sucursal</label>
+      <select formControlName="idSucursal">
+        <option value="">Seleccione una sucursal</option>
+        <option *ngFor="let s of sucursales" [value]="s.id">{{ s.nombre }}</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Activo</label>
+      <input type="checkbox" formControlName="activo" />
+    </div>
+    <div class="row buttons">
+      <button type="submit">{{ editingId ? 'Actualizar Vendedor' : 'Dar de Alta Vendedor' }}</button>
+      <button type="button" (click)="resetForm()">Limpiar</button>
+    </div>
+  </form>
+
+  <h3>Listado de Vendedores</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>DNI</th>
+        <th>Nombre</th>
+        <th>Apellido</th>
+        <th>Teléfono</th>
+        <th>Sucursal</th>
+        <th>Activo</th>
+        <th>Calificación</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vendedor of vendedores; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ vendedor.dni }}</td>
+        <td>{{ vendedor.usuario?.nombre }}</td>
+        <td>{{ vendedor.usuario?.apellido }}</td>
+        <td>{{ vendedor.usuario?.telefono }}</td>
+        <td>{{ vendedor.sucursal?.nombre }}</td>
+        <td>{{ vendedor.activo ? 'Sí' : 'No' }}</td>
+        <td>{{ vendedor.puntuacionPromedio || 0 }} ({{ vendedor.totalCalificaciones || 0 }})</td>
+        <td>
+          <button (click)="editar(vendedor)">Editar</button>
+          <button (click)="eliminar(vendedor)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,252 @@
+<!-- ============================================
+     VISTA CATÁLOGO (catalogo.component.html)
+     ============================================
+     Muestra el catálogo de vehículos disponibles en una cuadrícula de tarjetas.
+     Cada tarjeta muestra: foto, marca, modelo, año, kilometraje, stock, precio y color.
+     Incluye botones para ver detalles y agendar cita (solo si hay stock).
+     ============================================ -->
+
+<!-- CONTENEDOR PRINCIPAL DEL CATÁLOGO -->
+<div class="catalogo-container">
+  
+  <!-- ============================================
+       BOTÓN VOLVER
+       ============================================ -->
+  <!-- BOTÓN VOLVER: Navega a home con routerLink="/" -->
+  <button class="btn btn-outline" routerLink="/">← Volver al menú</button>
+  
+  <!-- ============================================
+       TÍTULO DE LA PÁGINA
+       ============================================ -->
+  <!-- TÍTULO DE LA PÁGINA -->
+  <h2>Catálogo de Vehículos</h2>
+
+  <!-- ============================================
+       CONTROLES DE BÚSQUEDA Y FILTROS
+       ============================================ -->
+  <div class="search-controls">
+    <!-- Botón para mostrar/ocultar filtros -->
+    <button class="btn btn-outline" (click)="toggleFilters()">
+      <i class="fas fa-filter"></i> {{ showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros' }}
+    </button>
+
+    <!-- Selector de ordenamiento -->
+    <div class="sort-selector">
+      <label>Ordenar por:</label>
+      <select [(ngModel)]="filters.sortBy" (change)="changeSort(filters.sortBy)">
+        <option value="fecha_creacion">Fecha de creación</option>
+        <option value="precio">Precio</option>
+        <option value="anio">Año</option>
+        <option value="km">Kilometraje</option>
+        <option value="modelo">Modelo</option>
+      </select>
+      <span class="sort-indicator">{{ getSortText() }}</span>
+    </div>
+  </div>
+
+  <!-- ============================================
+       PANEL DE FILTROS AVANZADOS
+       ============================================ -->
+  <div class="filters-panel" *ngIf="showFilters">
+    <div class="filters-grid">
+
+      <!-- Filtro por Marca -->
+      <div class="filter-group">
+        <label for="marca">Marca:</label>
+        <input type="text" id="marca" [(ngModel)]="filters.marca" placeholder="Ej: Toyota, Ford">
+      </div>
+
+      <!-- Filtro por Modelo -->
+      <div class="filter-group">
+        <label for="modelo">Modelo:</label>
+        <input type="text" id="modelo" [(ngModel)]="filters.modelo" placeholder="Ej: Corolla, Focus">
+      </div>
+
+      <!-- Filtro por Precio Mínimo -->
+      <div class="filter-group">
+        <label for="precioMin">Precio mínimo:</label>
+        <input type="number" id="precioMin" [(ngModel)]="filters.precioMin" placeholder="0">
+      </div>
+
+      <!-- Filtro por Precio Máximo -->
+      <div class="filter-group">
+        <label for="precioMax">Precio máximo:</label>
+        <input type="number" id="precioMax" [(ngModel)]="filters.precioMax" placeholder="50000">
+      </div>
+
+      <!-- Filtro por Año Mínimo -->
+      <div class="filter-group">
+        <label for="anioMin">Año mínimo:</label>
+        <input type="number" id="anioMin" [(ngModel)]="filters.anioMin" placeholder="2010">
+      </div>
+
+      <!-- Filtro por Año Máximo -->
+      <div class="filter-group">
+        <label for="anioMax">Año máximo:</label>
+        <input type="number" id="anioMax" [(ngModel)]="filters.anioMax" placeholder="2024">
+      </div>
+
+      <!-- Filtro por Kilometraje Mínimo -->
+      <div class="filter-group">
+        <label for="kmMin">Km mínimo:</label>
+        <input type="number" id="kmMin" [(ngModel)]="filters.kmMin" placeholder="0">
+      </div>
+
+      <!-- Filtro por Kilometraje Máximo -->
+      <div class="filter-group">
+        <label for="kmMax">Km máximo:</label>
+        <input type="number" id="kmMax" [(ngModel)]="filters.kmMax" placeholder="100000">
+      </div>
+
+      <!-- Filtro por Color -->
+      <div class="filter-group">
+        <label for="color">Color:</label>
+        <input type="text" id="color" [(ngModel)]="filters.color" placeholder="Ej: Blanco, Negro">
+      </div>
+
+      <!-- Filtro por Vendedor -->
+      <div class="filter-group">
+        <label for="vendedor">Vendedor:</label>
+        <input type="text" id="vendedor" [(ngModel)]="filters.vendedor" placeholder="Nombre del vendedor">
+      </div>
+
+      <!-- Filtro por Vehículos con Citas -->
+      <div class="filter-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="filters.tieneCitas">
+          Solo vehículos con citas agendadas
+        </label>
+      </div>
+
+      <!-- Filtro por Vehículos con Conversaciones -->
+      <div class="filter-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="filters.tieneConversaciones">
+          Solo vehículos con conversaciones
+        </label>
+      </div>
+
+      <!-- Filtro por Sucursales con Test Drive -->
+      <div class="filter-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="filters.sucursalTestdrive">
+          Solo sucursales con test drive
+        </label>
+      </div>
+
+    </div>
+
+    <!-- Botones de acción para filtros -->
+    <div class="filter-actions">
+      <button class="btn btn-primary" (click)="applyFilters()">Aplicar Filtros</button>
+      <button class="btn btn-outline" (click)="clearFilters()">Limpiar Filtros</button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       INDICADOR DE CARGA
+       ============================================ -->
+  <!-- INDICADOR DE CARGA: Se muestra mientras loading = true (cargando vehículos del backend) -->
+  <div *ngIf="loading" class="loading">Cargando vehículos...</div>
+  
+  <!-- ============================================
+       MENSAJE DE ERROR
+       ============================================ -->
+  <!-- MENSAJE DE ERROR: Se muestra si hay un error en la carga -->
+  <div *ngIf="error" class="message error">{{ error }}</div>
+
+  <!-- ============================================
+       MENSAJE DE CATÁLOGO VACÍO
+       ============================================ -->
+  <!-- MENSAJE DE CATÁLOGO VACÍO: 
+       Se muestra si no está cargando, no hay error, pero el array vehicles está vacío -->
+  <div *ngIf="!loading && vehicles && vehicles.length === 0" class="no-items">
+    No hay vehículos disponibles en el catálogo.
+  </div>
+
+  <!-- ============================================
+       CUADRÍCULA DE VEHÍCULOS
+       ============================================ -->
+  <!-- CUADRÍCULA DE VEHÍCULOS: 
+       Se muestra si no está cargando, hay vehículos y el array tiene elementos -->
+  <div class="grid" *ngIf="!loading && vehicles && vehicles.length">
+    
+    <!-- TARJETA DE VEHÍCULO: 
+         *ngFor = directiva que repite esta tarjeta por cada vehículo en el array vehicles
+         let v = variable local que representa cada vehículo -->
+    <div class="card" *ngFor="let v of vehicles">
+      
+      <!-- ============================================
+           SECCIÓN DE IMAGEN
+           ============================================ -->
+      <div class="image">
+        <!-- Imagen principal (puede cambiar si hay varias imágenes) -->
+        <img *ngIf="getMainImage(v)" 
+             [src]="getMainImage(v)" 
+             [alt]="v.marca + ' ' + v.modelo" />
+
+        <!-- Si NO tiene fotos, muestra un placeholder "No hay foto" -->
+        <div *ngIf="!v.fotos || !v.fotos.length" class="no-photo">No hay foto</div>
+
+        <!-- Miniaturas si hay más de una imagen -->
+        <div *ngIf="v.fotos && v.fotos.length > 1" class="thumbnails">
+          <img
+            *ngFor="let img of v.fotos; let i = index"
+            [src]="img"
+            [class.active]="getMainImage(v) === img"
+            (click)="selectImage(v, i)"
+            [alt]="'Miniatura ' + (i + 1)"
+          />
+        </div>
+      </div>
+
+      <!-- ============================================
+           SECCIÓN DE INFORMACIÓN DEL VEHÍCULO
+           ============================================ -->
+      <div class="info">
+        
+        <!-- Título: Marca y Modelo -->
+        <h3>{{ v.marca }} {{ v.modelo }}</h3>
+        
+        <!-- Línea de detalles: Año, Kilometraje, Stock -->
+        <p class="muted">Año: {{ v.anio }} · Km: {{ v.km }} · Stock: {{ v.stock || 0 }}</p>
+        
+        <!-- Precio formateado (llama a la función formatCurrency del .ts) -->
+        <p class="price">{{ formatCurrency(v.precio) }}</p>
+
+        <!-- Descripción del vehículo -->
+        <p class="description">{{ v.descripcion || 'Sin descripción disponible' }}</p>
+        
+        <!-- ============================================
+             SECCIÓN DE META DATOS Y ACCIONES
+             ============================================ -->
+        <div class="meta">
+          
+          <!-- Muestra una pequeña muestra del color del vehículo 
+               [style.background] = binding de estilo: asigna el color de fondo dinámicamente
+               title="Color" = tooltip al pasar el mouse -->
+          <span class="color-swatch" [style.background]="v.color || '#ccc'" title="Color"></span>
+          
+          <!-- Contenedor de botones de acción -->
+          <div class="meta-actions">
+            
+            <!-- BOTÓN 1: VER DETALLES
+                 (click)="viewDetails(v)" = cuando hace click, ejecuta viewDetails() pasando el vehículo -->
+            <button type="button" class="btn-primary" (click)="viewDetails(v)">Ver detalles</button>
+            
+            <!-- BOTÓN 2: SELECCIONAR CITA
+                 (click)="schedule(v)" = cuando hace click, ejecuta schedule() pasando el vehículo
+                 [disabled]="!v.stock || v.stock <= 0" = deshabilita el botón si no hay stock (stock 0 o negativo)
+                 Así el usuario no puede agendar cita para vehículos sin stock -->
+            <button type="button" 
+                    class="btn-secondary" 
+                    (click)="schedule(v)" 
+                    [disabled]="!v.stock || v.stock <= 0">
+              Seleccionar cita
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

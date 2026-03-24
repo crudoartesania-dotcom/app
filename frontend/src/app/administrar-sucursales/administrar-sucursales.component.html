@@ -1,0 +1,447 @@
+<!-- ============================================
+     VISTA ADMINISTRAR SUCURSALES (administrar-sucursales.component.html)
+     ============================================
+     Panel de administración para gestionar sucursales.
+     Incluye:
+     - Listado completo de sucursales (activas e inactivas)
+     - Formulario paso a paso para agregar/editar sucursales
+     - Selector de ubicación en mapa con búsqueda de direcciones
+     - Vista previa antes de guardar
+     - Acciones: ver en mapa, activar/desactivar, editar, eliminar
+     ============================================ -->
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="administrar-sucursales-container">
+  
+  <!-- TARJETA PRINCIPAL -->
+  <div class="administrar-sucursales-card">
+    
+    <!-- ============================================
+         BOTÓN VOLVER
+         ============================================ -->
+    <button class="btn btn-outline" routerLink="/">← Volver al menú</button>
+    
+    <!-- ============================================
+         TÍTULO DE LA PÁGINA
+         ============================================ -->
+    <h2>Administrar-Sucursales</h2>
+    
+    <!-- ============================================
+         CONTENIDO PRINCIPAL
+         ============================================ -->
+    <main class="main-content">
+      
+      <!-- ============================================
+           MENSAJE DE ERROR (con animación)
+           ============================================ -->
+      @if (error) {
+        <div class="alert alert-error animate-slide-in">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <!-- ============================================
+           MENSAJE DE ÉXITO (con animación)
+           ============================================ -->
+      @if (message) {
+        <div class="alert alert-success animate-slide-in">
+          <i class="fas fa-check-circle"></i>
+          <span>{{ message }}</span>
+        </div>
+      }
+
+      <!-- ============================================
+           INDICADOR DE CARGA (spinner)
+           ============================================ -->
+      @if (loading) {
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Procesando...</p>
+        </div>
+      }
+
+      <!-- ============================================
+           CONTENIDO PRINCIPAL (cuando no está cargando)
+           ============================================ -->
+      @if (!loading) {
+        
+        <!-- ============================================
+             ENCABEZADO CON BOTÓN AGREGAR
+             ============================================ -->
+        <div class="section-header">
+          <div>
+            <h2>Sucursales Activas</h2>
+            <p class="subtitle">Total: <strong>{{ sucursales.length }}</strong> sucursales</p>
+          </div>
+          <!-- Botón Agregar (solo visible si NO se muestra el formulario) -->
+          <button class="btn btn-primary" (click)="toggleForm()" *ngIf="!showForm">
+            <i class="fas fa-plus"></i>
+            Agregar Sucursal
+          </button>
+        </div>
+
+        <!-- ============================================
+             FORMULARIO AGREGAR/EDITAR (PASO A PASO)
+             Solo se muestra si showForm es true y NO está verificado
+             ============================================ -->
+        @if (showForm && !isVerified) {
+          <div class="form-section animate-fade-in">
+            <div class="form-container">
+              <h3>{{ formTitle }}</h3>
+              
+              <form [formGroup]="sucursalForm" (ngSubmit)="onSubmit()">
+                
+                <!-- PASO 1: SELECCIÓN EN MAPA -->
+                <div class="form-step">
+                  <div class="step-header">
+                    <h4><i class="fas fa-map-marker-alt"></i> Paso 1: Selecciona la Ubicación</h4>
+                  </div>
+                  
+                  <!-- Resumen de ubicación seleccionada -->
+                  <div class="location-display">
+                    @if (selectedLatitude && selectedLongitude) {
+                      <div class="location-info selected">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                          <strong>Ubicación confirmada</strong>
+                          <p>Lat: {{ selectedLatitude | number: '1.6-6' }}, Lng: {{ selectedLongitude | number: '1.6-6' }}</p>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="location-info no-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                          <strong>Sin ubicación seleccionada</strong>
+                          <p>Busca una dirección o haz clic en el mapa</p>
+                        </div>
+                      </div>
+                    }
+                    <!-- Botón para abrir el selector de mapa -->
+                    <button type="button" class="btn btn-primary btn-small" (click)="abrirSelectorUbicacion()">
+                      <i class="fas fa-map"></i>
+                      Abrir Mapa
+                    </button>
+                  </div>
+
+                  <!-- ============================================
+                       MODAL SELECTOR DE MAPA (se superpone)
+                       ============================================ -->
+                  @if (showMapSelector) {
+                    <div class="map-selector-overlay">
+                      <div class="map-selector-container">
+                        
+                        <!-- Header del modal -->
+                        <div class="map-selector-header">
+                          <h4>Selecciona la Ubicación en el Mapa</h4>
+                          <button type="button" class="btn-close" (click)="cerrarSelectorUbicacion()">
+                            <i class="fas fa-times"></i>
+                          </button>
+                        </div>
+
+                        <!-- BUSCADOR DE DIRECCIONES -->
+                        <div class="search-box">
+                          <div class="search-input-group">
+                            <input 
+                              type="text"
+                              [(ngModel)]="searchAddress"
+                              [ngModelOptions]="{standalone: true}"
+                              (keyup.enter)="buscarUbicacion()"
+                              placeholder="Busca en Gran Rosario: Ej: Amenábar 2469, San Lorenzo, etc"
+                              class="search-input"
+                            />
+                            <button type="button" class="btn-search" (click)="buscarUbicacion()" [disabled]="loading">
+                              <i class="fas fa-search"></i>
+                            </button>
+                          </div>
+                          
+                          <!-- Mensaje de error en búsqueda -->
+                          @if (searchError) {
+                            <div class="search-error">
+                              <i class="fas fa-exclamation-circle"></i>
+                              {{ searchError }}
+                            </div>
+                          }
+                          
+                          <!-- Indicador de carga en búsqueda -->
+                          @if (loading) {
+                            <div class="search-loading">
+                              <div class="spinner-small"></div>
+                              <span>Buscando ubicación...</span>
+                            </div>
+                          }
+                        </div>
+
+                        <!-- MAPA (se renderiza aquí) -->
+                        <div id="location-selector-map" class="location-selector-map"></div>
+
+                        <!-- INSTRUCCIONES DE BÚSQUEDA -->
+                        <div class="map-instructions">
+                          <i class="fas fa-info-circle"></i>
+                          <span><strong>Busca en Gran Rosario:</strong> Rosario, San Lorenzo, Villa Gobernador Gálvez, Granadero Baigorria, Capitán Bermúdez, Funes, Roldán, Pérez, Arroyo Seco, Puerto Gral. San Martín</span>
+                        </div>
+
+                        <!-- BOTONES DE ACCIÓN DEL MODAL -->
+                        <div class="map-selector-actions">
+                          <button type="button" class="btn btn-secondary" (click)="cerrarSelectorUbicacion()">
+                            <i class="fas fa-times"></i>
+                            Cerrar
+                          </button>
+                          <button 
+                            type="button" 
+                            class="btn btn-primary" 
+                            (click)="confirmarUbicacion()"
+                            [disabled]="!selectedLatitude || !selectedLongitude"
+                          >
+                            <i class="fas fa-check"></i>
+                            Confirmar Ubicación
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- PASO 2: DATOS DE LA SUCURSAL -->
+                <div class="form-step">
+                  <div class="step-header">
+                    <h4><i class="fas fa-building"></i> Paso 2: Datos de la Sucursal</h4>
+                  </div>
+                  
+                  <div class="form-grid">
+                    <!-- Campo: Nombre (obligatorio) -->
+                    <div class="form-group">
+                      <label for="nombre">Nombre de la Sucursal *</label>
+                      <input 
+                        id="nombre"
+                        type="text"
+                        formControlName="nombre"
+                        placeholder="Ej: Sucursal Centro"
+                        [class.error]="sucursalForm.get('nombre')?.invalid && sucursalForm.get('nombre')?.touched"
+                      />
+                      @if (sucursalForm.get('nombre')?.hasError('required') && sucursalForm.get('nombre')?.touched) {
+                        <span class="error-text">El nombre es obligatorio</span>
+                      }
+                      @if (sucursalForm.get('nombre')?.hasError('minlength') && sucursalForm.get('nombre')?.touched) {
+                        <span class="error-text">Mínimo 3 caracteres</span>
+                      }
+                    </div>
+
+                    <!-- Campo: Dirección (auto-completada desde el mapa) -->
+                    <div class="form-group">
+                      <label for="direccion">Dirección (auto-completada)</label>
+                      <input 
+                        id="direccion"
+                        type="text"
+                        formControlName="direccion"
+                        placeholder="Se completa automáticamente desde el mapa"
+                        [readonly]="selectedLatitude && selectedLongitude"
+                      />
+                    </div>
+
+                    <!-- Campo: Teléfono (opcional) -->
+                    <div class="form-group">
+                      <label for="telefono">Teléfono</label>
+                      <input 
+                        id="telefono"
+                        type="tel"
+                        formControlName="telefono"
+                        placeholder="Ej: 341 383 8911"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PASO 3: RESUMEN Y CONFIRMACIÓN -->
+                <div class="form-step">
+                  <div class="step-header">
+                    <h4><i class="fas fa-list-check"></i> Resumen y Confirmación</h4>
+                  </div>
+                  
+                  <!-- Indicadores visuales de qué está completo/pendiente -->
+                  <div class="summary-info">
+                    ✅ Ubicación: 
+                    @if (selectedLatitude && selectedLongitude) {
+                      <span class="badge badge-success">Seleccionada</span>
+                    } @else {
+                      <span class="badge badge-warning">Pendiente</span>
+                    }
+                  </div>
+                  <div class="summary-info">
+                    ✅ Nombre: 
+                    @if (sucursalForm.get('nombre')?.value) {
+                      <span class="badge badge-success">{{ sucursalForm.get('nombre')?.value }}</span>
+                    } @else {
+                      <span class="badge badge-warning">Pendiente</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- BOTONES DE ACCIÓN DEL FORMULARIO -->
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary" (click)="toggleForm()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-primary" [disabled]="sucursalForm.invalid || loading">
+                    <span *ngIf="loading">Verificando...</span>
+                    <span *ngIf="!loading">
+                      <i class="fas fa-check"></i>
+                      Verificar
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+
+        <!-- ============================================
+             VISTA PREVIA (después de verificar)
+             ============================================ -->
+        @if (showForm && isVerified && previewSucursal) {
+          <div class="preview-section animate-fade-in" id="preview">
+            <div class="preview-container">
+              <h3>Verificar Datos</h3>
+              
+              <!-- Grid con los datos de preview -->
+              <div class="sucursal-preview">
+                <div class="preview-grid">
+                  <div class="preview-item">
+                    <label>Nombre</label>
+                    <p class="preview-value">{{ previewSucursal.nombre }}</p>
+                  </div>
+                  <div class="preview-item">
+                    <label>Teléfono</label>
+                    <p class="preview-value">{{ previewSucursal.telefono }}</p>
+                  </div>
+                  <div class="preview-item full-width">
+                    <label>Dirección</label>
+                    <p class="preview-value">{{ previewSucursal.direccion }}</p>
+                  </div>
+                  <div class="preview-item">
+                    <label>Latitud</label>
+                    <p class="preview-value coordinates">{{ previewSucursal.latitud | number: '1.6-6' }}</p>
+                  </div>
+                  <div class="preview-item">
+                    <label>Longitud</label>
+                    <p class="preview-value coordinates">{{ previewSucursal.longitud | number: '1.6-6' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botones de acción en preview -->
+              <div class="preview-actions">
+                <button class="btn btn-secondary" (click)="editar()" [disabled]="loading">
+                  <i class="fas fa-edit"></i>
+                  Editar
+                </button>
+                <button class="btn btn-primary" (click)="register()" [disabled]="loading">
+                  <span *ngIf="loading">Registrando...</span>
+                  <span *ngIf="!loading">
+                    <i class="fas fa-save"></i>
+                    {{ editingId ? 'Actualizar' : 'Registrar' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ============================================
+             TABLA DE SUCURSALES (listado)
+             ============================================ -->
+        <div class="table-section">
+          @if (sucursales.length > 0) {
+            <div class="table-responsive">
+              <table class="sucursales-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Coordenadas</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Recorre cada sucursal y crea una fila -->
+                  @for (sucursal of sucursales; track sucursal.id) {
+                    <tr [class.inactive]="!sucursal.activa">
+                      <td>{{ sucursal.id }}</td>
+                      <td><strong>{{ sucursal.nombre }}</strong></td>
+                      <td>{{ sucursal.direccion || '-' }}</td>
+                      <td>{{ sucursal.telefono || '-' }}</td>
+                      <td>
+                        <span class="coordinates">
+                          <i class="fas fa-map-marker-alt"></i>
+                          {{ sucursal.latitud | number: '1.6-6' }}, {{ sucursal.longitud | number: '1.6-6' }}
+                        </span>
+                      </td>
+                      <td>
+                        <!-- Badge de estado (activa/inactiva) -->
+                        <span class="badge" [class.active]="sucursal.activa" [class.inactive]="!sucursal.activa">
+                          {{ sucursal.activa ? 'Activa' : 'Inactiva' }}
+                        </span>
+                      </td>
+                      <td class="actions">
+                        <!-- Botón: Ver en mapa -->
+                        <button 
+                          class="btn-action btn-map"
+                          (click)="openInMap(sucursal.latitud, sucursal.longitud)"
+                          title="Ver en mapa"
+                        >
+                          <i class="fas fa-map"></i>
+                        </button>
+                        
+                        <!-- Botón: Activar/Desactivar -->
+                        <button 
+                          class="btn-action btn-toggle"
+                          (click)="cambiarEstado(sucursal)"
+                          [title]="sucursal.activa ? 'Desactivar' : 'Activar'"
+                        >
+                          <i [class]="sucursal.activa ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
+                        </button>
+                        
+                        <!-- Botón: Editar -->
+                        <button 
+                          class="btn-action btn-edit"
+                          (click)="editarSucursal(sucursal)"
+                          title="Editar"
+                        >
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        
+                        <!-- Botón: Eliminar -->
+                        <button 
+                          class="btn-action btn-delete"
+                          (click)="eliminarSucursal(sucursal.id, sucursal.nombre)"
+                          title="Eliminar"
+                        >
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <!-- Estado vacío: no hay sucursales -->
+            <div class="empty-state">
+              <i class="fas fa-inbox"></i>
+              <h3>No hay sucursales</h3>
+              <p>Comienza agregando tu primera sucursal</p>
+              <button class="btn btn-primary" (click)="toggleForm()">
+                <i class="fas fa-plus"></i>
+                Agregar Primera Sucursal
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </main>
+  </div>
+</div>

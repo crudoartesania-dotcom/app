@@ -1,0 +1,68 @@
+<div class="container">
+  <h2>Mis Conversaciones</h2>
+
+  <div class="chat-container">
+    <!-- Panel de conversaciones (lista) -->
+    <div class="conversaciones-panel">
+      <div class="panel-header">
+        <h3>Conversaciones</h3>
+        <span class="count">{{ conversaciones.length }}</span>
+      </div>
+
+      <div *ngIf="loading" class="loading">Cargando conversaciones...</div>
+      <div *ngIf="message && !loading" class="message error">{{ message }}</div>
+
+      <div *ngIf="!loading && conversaciones.length === 0" class="no-conversations">
+        No tienes conversaciones aún
+      </div>
+
+      <div class="conversaciones-list">
+        <div *ngFor="let conv of conversaciones"
+             class="conversacion-item"
+             [class.active]="conversacionSeleccionada?.id === conv.id"
+             (click)="seleccionarConversacion(conv)">
+          <div class="item-header">
+            <strong>{{ obtenerNombreContacto(conv) }}</strong>
+            <span class="fecha">{{ formatearFecha(conv.ultimoMensajeFecha) }}</span>
+          </div>
+          <p class="preview">{{ conv.ultimoMensaje }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de chat -->
+    <div class="chat-panel">
+      <div *ngIf="!conversacionSeleccionada" class="no-selection">
+        Selecciona una conversación para comenzar
+      </div>
+
+      <div *ngIf="conversacionSeleccionada" class="chat-content">
+        <div class="chat-header">
+          <h3>{{ obtenerNombreContacto(conversacionSeleccionada) }}</h3>
+          <p *ngIf="conversacionSeleccionada.cita" class="cita-info">
+            Cita: {{ conversacionSeleccionada.cita?.fecha }} {{ conversacionSeleccionada.cita?.hora }}
+          </p>
+        </div>
+
+        <div class="messages-container">
+          <!-- Aquí irían los mensajes individuales -->
+          <div class="message-group">
+            <p class="message-text">{{ conversacionSeleccionada.ultimoMensaje }}</p>
+            <span class="message-time">{{ formatearFecha(conversacionSeleccionada.ultimoMensajeFecha) }}</span>
+          </div>
+        </div>
+
+        <div class="message-input-container">
+          <textarea [(ngModel)]="nuevoMensaje"
+                    placeholder="Escribe tu mensaje..."
+                    rows="3"></textarea>
+          <button class="btn btn-primary"
+                  (click)="enviarMensaje()"
+                  [disabled]="enviandoMensaje || !nuevoMensaje.trim()">
+            {{ enviandoMensaje ? 'Enviando...' : 'Enviar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

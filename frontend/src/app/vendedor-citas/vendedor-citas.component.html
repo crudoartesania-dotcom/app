@@ -1,0 +1,27 @@
+<div class="container">
+  <h2>Mis citas como vendedor</h2>
+
+  <div *ngIf="loading" class="loading">Cargando citas...</div>
+  <div *ngIf="message && !loading" class="message">{{ message }}</div>
+
+  <div *ngIf="!loading && citas.length === 0" class="message">
+    No tienes citas asignadas actualmente.
+  </div>
+
+  <div *ngIf="!loading && citas.length > 0" class="grid">
+    <div *ngFor="let cita of citas" class="card">
+      <p><strong>Cliente:</strong> {{ cita.usuario?.nombre || cita.usuario?.email || 'N/A' }}</p>
+      <p><strong>Vehículo:</strong> {{ cita.vehiculo?.modelo || cita.vehiculo?.patente || 'N/A' }}</p>
+      <p><strong>Marca:</strong> {{ cita.vehiculo?.marca?.nombre || 'N/A' }}</p>
+      <p><strong>Sucursal:</strong> {{ cita.sucursal?.nombre || 'N/A' }}</p>
+      <p><strong>Fecha:</strong> {{ cita.fecha }}</p>
+      <p><strong>Hora:</strong> {{ cita.hora }}</p>
+      <p><strong>Estado:</strong>
+        <span class="estado {{ mapEstado(cita.estado).toLowerCase() }}">
+          {{ mapEstado(cita.estado) }}
+        </span>
+      </p>
+      <p *ngIf="cita.comentario" class="comentario">{{ cita.comentario }}</p>
+    </div>
+  </div>
+</div>

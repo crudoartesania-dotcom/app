@@ -1,0 +1,445 @@
+﻿<!-- ============================================
+     VISTA HOME (home.component.html)
+     ============================================
+     Es la página principal de la aplicación. Muestra:
+     - Header con imagen de fondo y datos de contacto
+     - Formulario de login (si no hay sesión)
+     - Sección "¿Por qué elegirnos?" con beneficios
+     - Mapa con ubicación de la concesionaria
+     - Footer con información de contacto
+     ============================================ -->
+
+<div class="app-container">
+  
+  <!-- ============================================
+       HEADER - Encabezado con imagen de fondo
+       ============================================ -->
+<header class="header" style="background-image: url('/images/header.png');">
+    <div class="header-overlay"></div> <!-- Capa oscura para mejorar legibilidad -->
+    <div class="header-content">
+      
+      <!-- Logo y título -->
+      <div class="logo-section">
+        <div class="header-titles">
+          <h1 class="header-title">Automotores Meyer</h1>
+          <h2 class="header-subtitle">Amenabar 2469 · Tel: 341 383 8911 · ignacioarielmeyer&#64;gmail.com</h2>
+        </div>
+      </div>
+
+      <!-- Si el usuario está logueado, muestra su información y botón de logout -->
+      @if (isLoggedIn && currentUser) {
+        <div class="user-info">
+          <div class="user-welcome">
+            <span class="welcome-text">Bienvenido, {{ currentUser.nombre }} {{ currentUser.apellido }}</span>
+            <span class="user-role">{{ currentUser.rol === 'admin' ? 'Administrador' : 'Cliente' }}</span>
+          </div>
+          <button class="btn-logout" (click)="onLogout()">
+            Cerrar Sesión
+          </button>
+        </div>
+
+        <!-- Enlace rápido para admin -->
+        <div *ngIf="currentUser.rol === 'admin'" class="admin-shortcuts">
+          <a routerLink="/administrar-vendedores" class="btn btn-primary">Administrar Vendedores</a>
+          <a routerLink="/administrar-sucursales" class="btn btn-secondary">Administrar Sucursales</a>
+          <a routerLink="/administrar-vehiculos" class="btn btn-secondary">Administrar Vehículos</a>
+        </div>
+      }
+    </div>
+    
+    <!-- Onda decorativa blanca abajo del header -->
+    <div class="wave-container">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" fill="#ffffff"></path>
+      </svg>
+    </div>
+  </header>
+
+  <main class="main-content">
+    
+    <!-- ============================================
+         SECCIÓN PARA USUARIOS NO LOGUEADOS
+         ============================================ -->
+    <ng-container *ngIf="!isLoggedIn">
+      
+      <!-- Hero Section - Mensaje de bienvenida y estadísticas -->
+      <section class="hero-section">
+        <div class="hero-content">
+          <div class="hero-text">
+            <h2 class="hero-title">Descubre la <span class="highlight">Excelencia</span> Automotriz</h2>
+            <p class="hero-description">Los vehículos más exclusivos y sofisticados del mercado, seleccionados para los clientes más exigentes</p>
+            <!-- Estadísticas rápidas -->
+            <div class="hero-stats">
+              <div class="stat">
+                <span class="stat-number">50+</span>
+                <span class="stat-label">Vehículos Premium</span>
+              </div>
+              <div class="stat">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Garantía</span>
+              </div>
+              <div class="stat">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Asesoramiento</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección "¿Por qué elegirnos?" - Beneficios de la concesionaria -->
+      <section class="why-choose-us">
+        <div class="container">
+          <div class="why-content">
+            
+            <!-- Imagen lateral con badge de experiencia -->
+            <div class="why-image">
+              <div class="image-wrapper">
+             <img src="/images/dodge_home.jpg" alt="Dodge Home" class="showroom-image">
+                <div class="experience-badge">
+                  <span class="years">+15</span>
+                  <span class="years-text">Años de experiencia</span>
+                </div>
+              </div>
+            </div>
+            <!-- Texto con los beneficios en grilla -->
+            <div class="why-text">
+              <div class="section-tag">¿POR QUÉ ELEGIRNOS?</div>
+              <h2 class="why-title">Excelencia que <span class="highlight">trasciende</span></h2>
+              <p class="why-description">
+                En Automotores Meyer no solo vendemos vehículos, creamos experiencias únicas. 
+                Cada automóvil en nuestro catálogo es seleccionado meticulosamente para ofrecer 
+                lo mejor en diseño, rendimiento y tecnología.
+              </p>
+              
+              <!-- Grilla de 6 beneficios -->
+              <div class="reasons-grid">
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-check-circle"></i></div>
+                  <div class="reason-text">
+                    <h4>Selección Exclusiva</h4>
+                    <p>Solo los vehículos más prestigiosos forman parte de nuestro inventario.</p>
+                  </div>
+                </div>
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-shield-alt"></i></div>
+                  <div class="reason-text">
+                    <h4>Garantía Premium</h4>
+                    <p>Todos nuestros vehículos cuentan con garantía extendida.</p>
+                  </div>
+                </div>
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                  <div class="reason-text">
+                    <h4>Financiación a Medida</h4>
+                    <p>Planes flexibles adaptados a tus necesidades.</p>
+                  </div>
+                </div>
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-headset"></i></div>
+                  <div class="reason-text">
+                    <h4>Asesoramiento Personalizado</h4>
+                    <p>Expertos te guiarán para encontrar el vehículo perfecto.</p>
+                  </div>
+                </div>
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-tools"></i></div>
+                  <div class="reason-text">
+                    <h4>Servicio Post-Venta</h4>
+                    <p>Mantenimiento premium y atención continua.</p>
+                  </div>
+                </div>
+                <div class="reason-item">
+                  <div class="reason-icon"><i class="fas fa-star"></i></div>
+                  <div class="reason-text">
+                    <h4>Clientes Satisfechos</h4>
+                    <p>Más de 2000 clientes confían en nosotros.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN DE LOGIN - Formulario de inicio de sesión -->
+      <section class="auth-section">
+        <div class="container">
+          <div class="auth-card">
+            
+            <!-- Header del formulario -->
+            <div class="card-header">
+              <h3 class="card-title">Iniciar Sesión</h3>
+              <p class="card-subtitle">Accede a tu cuenta para explorar nuestra exclusiva colección</p>
+            </div>
+
+            <!-- Formulario reactivo con validaciones -->
+            <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onLogin()">
+              
+              <!-- Campo DNI -->
+              <div class="form-group">
+                <label for="dni" class="form-label">DNI</label>
+                <input type="text" id="dni" formControlName="dni" placeholder="Ingrese su número de DNI" class="form-input" [class.error]="loginForm.get('dni')?.invalid && loginForm.get('dni')?.touched">
+                <div class="error-message" *ngIf="loginForm.get('dni')?.invalid && loginForm.get('dni')?.touched">
+                  El DNI es requerido (mínimo 7 caracteres)
+                </div>
+              </div>
+
+              <!-- Campo Contraseña -->
+              <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" id="password" formControlName="password" placeholder="Ingrese su contraseña" class="form-input" [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+                <div class="error-message" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+                  La contraseña es requerida (mínimo 6 caracteres)
+                </div>
+              </div>
+
+              <!-- Botón de submit -->
+              <button type="submit" class="btn btn-primary btn-full" [disabled]="loginForm.invalid || loading" [class.loading]="loading">
+                <span class="btn-content">{{ loading ? 'Iniciando Sesión...' : 'Iniciar Sesión' }}</span>
+              </button>
+
+              <!-- Separador -->
+              <div class="auth-divider"><span>¿Primera vez en Automotores Meyer?</span></div>
+
+              <!-- Link a registro -->
+              <a routerLink="/register" class="btn btn-outline btn-full">Crear Cuenta Gratuita</a>
+            </form>
+
+            <!-- SECCIÓN DEMO - Credenciales de prueba -->
+            <div class="demo-section">
+              <div class="demo-header">
+                <h4 class="demo-title">Acceso de Prueba</h4>
+                <p class="demo-subtitle">Puedes probar la plataforma con estos usuarios</p>
+              </div>
+
+              <div class="demo-cards">
+                <!-- Tarjeta Admin -->
+                <div class="demo-card admin">
+                  <div class="demo-card-header"><span class="demo-role">Administrador</span></div>
+                  <div class="demo-card-content">
+                    <div class="demo-field"><span class="demo-label">DNI:</span><span class="demo-value">12345678</span></div>
+                    <div class="demo-field"><span class="demo-label">Contraseña:</span><span class="demo-value">admin123</span></div>
+                    <button class="btn-copy" (click)="fillDemoCredentials('admin')">Usar estas credenciales</button>
+                  </div>
+                </div>
+
+                <!-- Tarjeta Cliente -->
+                <div class="demo-card client">
+                  <div class="demo-card-header"><span class="demo-role">Cliente</span></div>
+                  <div class="demo-card-content">
+                    <div class="demo-field"><span class="demo-label">DNI:</span><span class="demo-value">87654321</span></div>
+                    <div class="demo-field"><span class="demo-label">Contraseña:</span><span class="demo-value">cliente123</span></div>
+                    <button class="btn-copy" (click)="fillDemoCredentials('client')">Usar estas credenciales</button>
+                  </div>
+                </div>
+
+                <!-- Tarjeta Vendedor -->
+                <div class="demo-card seller">
+                  <div class="demo-card-header"><span class="demo-role">Vendedor</span></div>
+                  <div class="demo-card-content">
+                    <div class="demo-field"><span class="demo-label">DNI:</span><span class="demo-value">11111111</span></div>
+                    <div class="demo-field"><span class="demo-label">Contraseña:</span><span class="demo-value">vendedor123</span></div>
+                    <button class="btn-copy" (click)="fillDemoCredentials('vendedor')">Usar estas credenciales</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- ============================================
+         DASHBOARD - Usuarios logueados
+         ============================================ -->
+    <ng-container *ngIf="isLoggedIn && currentUser">
+      <section class="dashboard-section">
+        <div class="container">
+          
+          <!-- Header del dashboard -->
+          <div class="dashboard-header">
+            <h2 class="dashboard-title">{{ currentUser?.rol === 'admin' ? 'Panel de Administración' : 'Mi Espacio Personal' }}</h2>
+            <p class="dashboard-subtitle">{{ currentUser?.rol === 'admin' ? 'Gestiona toda la concesionaria desde un solo lugar' : 'Disfruta de nuestros servicios exclusivos' }}</p>
+          </div>
+
+          <!-- Tarjetas para clientes -->
+          <div *ngIf="currentUser?.rol === 'cliente'" class="dashboard-cards">
+            <div class="dashboard-card primary">
+              <div class="card-icon"><i class="fas fa-car"></i></div>
+              <h3 class="card-title">Ver Vehículos</h3>
+              <p class="card-description">Explora nuestra exclusiva colección de autos de lujo disponibles</p>
+              <button class="card-btn" (click)="verVehiculos()">Explorar Catálogo</button>
+            </div>
+
+            <div class="dashboard-card success">
+              <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+              <h3 class="card-title">Realizar Cita</h3>
+              <p class="card-description">Agenda una cita para ver y probar tu vehículo favorito</p>
+              <button class="card-btn" (click)="realizarCita()">Solicitar Cita</button>
+            </div>
+
+            <div class="dashboard-card info">
+              <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+              <h3 class="card-title">Mis Citas</h3>
+              <p class="card-description">Revisa el estado de tus solicitudes de cita</p>
+              <button class="card-btn" (click)="verMisCitas()">Mis Citas</button>
+            </div>
+          </div>
+
+          <!-- Tarjetas para vendedores -->
+          <div *ngIf="currentUser?.rol === 'vendedor'" class="dashboard-cards">
+            <div class="dashboard-card success">
+              <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+              <h3 class="card-title">Mis Citas</h3>
+              <p class="card-description">Revisa todas las citas asignadas a ti</p>
+              <button class="card-btn" (click)="verVendedorCitas()">Ver Mis Citas</button>
+            </div>
+
+            <div class="dashboard-card info">
+              <div class="card-icon"><i class="fas fa-star"></i></div>
+              <h3 class="card-title">Calificaciones</h3>
+              <p class="card-description">Revisa tus puntajes y reseñas de clientes</p>
+              <button class="card-btn" (click)="verMisCalificaciones()">Ver Calificaciones</button>
+            </div>
+
+            <div class="dashboard-card warning">
+              <div class="card-icon"><i class="fas fa-comments"></i></div>
+              <h3 class="card-title">Conversaciones</h3>
+              <p class="card-description">Comunícate con tus clientes sobre citas</p>
+              <button class="card-btn" (click)="verMisConversaciones()">Ver Conversaciones</button>
+            </div>
+          </div>
+
+          <!-- Tarjetas para administradores -->
+          <div *ngIf="currentUser?.rol === 'admin'" class="dashboard-cards">
+            <div class="dashboard-card warning">
+              <div class="card-icon"><i class="fas fa-user-shield"></i></div>
+              <h3 class="card-title">Dar de Alta Admin</h3>
+              <p class="card-description">Registra nuevos administradores para gestionar la concesionaria</p>
+              <button class="card-btn" (click)="darAltaAdmin()">Crear Administrador</button>
+            </div>
+
+            <div class="dashboard-card info">
+              <div class="card-icon"><i class="fas fa-file-alt"></i></div>
+              <h3 class="card-title">Ver Citas</h3>
+              <p class="card-description">Gestiona todas las citas programadas por los clientes</p>
+              <button class="card-btn" (click)="verCitas()">Ver Citas Programadas</button>
+            </div>
+
+            <div class="dashboard-card primary">
+              <div class="card-icon"><i class="fas fa-plus"></i></div>
+              <h3 class="card-title">Dar de Alta Vehículo</h3>
+              <p class="card-description">Agrega nuevos vehículos a nuestro catálogo exclusivo</p>
+              <button class="card-btn" (click)="darAltaVehiculo()">Agregar Vehículo</button>
+            </div>
+
+            <div class="dashboard-card secondary">
+              <div class="card-icon"><i class="fas fa-tools"></i></div>
+              <h3 class="card-title">Administrar Vehículos</h3>
+              <p class="card-description">Gestiona el inventario de vehículos desde el panel de administración</p>
+              <button class="card-btn" (click)="administrarVehiculos()">Ir a Vehículos</button>
+            </div>
+
+            <div class="dashboard-card success">
+              <div class="card-icon"><i class="fas fa-building"></i></div>
+              <h3 class="card-title">Administrar Sucursales</h3>
+              <p class="card-description">Gestiona las sucursales y sus ubicaciones en el mapa</p>
+              <button class="card-btn" (click)="administrarSucursales()">Ir a Sucursales</button>
+            </div>
+          </div>
+
+          <!-- Info de contacto en dashboard -->
+          <div class="dashboard-info">
+            <div class="info-card">
+              <h4>¿Necesitas ayuda?</h4>
+              <p>Contacta con nuestro equipo de soporte para cualquier consulta o asistencia.</p>
+              <div class="contact-info">
+                <span>Tel: 341 383 8911</span>
+                <span>Email: ignacioarielmeyer&#64;gmail.com</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón de logout dentro del dashboard -->
+          <div class="logout-section">
+            <button class="btn btn-outline" (click)="onLogout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- ============================================
+         SECCIÓN DE UBICACIÓN (para todos los usuarios)
+         ============================================ -->
+    <section class="location-section">
+      <div class="container">
+        
+        <!-- Header de la sección -->
+        <div class="location-header">
+          <h2 class="location-title">Ubicación de <span class="highlight">Automotores Meyer</span></h2>
+          <p class="location-subtitle">Visítanos en nuestro showroom ubicado en el corazón de Rosario</p>
+        </div>
+
+        <div class="location-content">
+          
+          <!-- Contenedor del mapa (se llena desde el servicio MapService) -->
+          <div class="map-container">
+            <div id="location-map" class="location-map"></div>
+          </div>
+
+          <!-- Información de contacto (dirección, teléfono, email, horario) -->
+          <div class="location-info">
+            <div class="info-item">
+              <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div class="info-text">
+                <h3>Dirección</h3>
+                <p>Amenabar 2469</p>
+                <p>Rosario, Santa Fe</p>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+              <div class="info-text">
+                <h3>Teléfono</h3>
+                <p>+54 9 341 383 8911</p>
+                <p>Lunes a Viernes: 9:00 - 18:00</p>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"><i class="fas fa-envelope"></i></div>
+              <div class="info-text">
+                <h3>Email</h3>
+                <p>ignacioarielmeyer&#64;gmail.com</p>
+                <p>Respuestas en 24 horas</p>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"><i class="fas fa-clock"></i></div>
+              <div class="info-text">
+                <h3>Horario</h3>
+                <p>Lunes a Viernes: 9:00 - 18:00</p>
+                <p>Sábados: 10:00 - 14:00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================
+       FOOTER - Pie de página
+       ============================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <p>&copy; {{ currentYear }} Automotores Meyer · Amenabar 2469 · Tel: 341 383 8911 · ignacioarielmeyer&#64;gmail.com</p>
+      </div>
+    </div>
+  </footer>
+  
+</div> 

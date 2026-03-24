@@ -1,0 +1,302 @@
+﻿<!-- ============================================
+     VISTA REGISTRO (register.component.html)
+     ============================================
+     Página de registro de usuarios. Soporta dos modos:
+     - Registro de clientes (público)
+     - Registro de administradores (solo accesible por admins, con URL ?as=admin)
+     ============================================ -->
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="register-container">
+  
+  <!-- ============================================
+       BOTÓN VOLVER
+       ============================================ -->
+  <!-- BOTÓN VOLVER: Navega a home con routerLink="/" -->
+  <button class="btn btn-outline" routerLink="/">← Volver al menú</button>
+  
+  <!-- ============================================
+       TÍTULO DE LA PÁGINA
+       ============================================ -->
+  <h2>Registrarse</h2>
+  
+  <!-- ============================================
+       CONTENIDO PRINCIPAL
+       ============================================ -->
+  <main class="main-content">
+    <div class="container">
+      
+      <!-- WRAPPER: Contiene el formulario (izquierda) y beneficios (derecha) -->
+      <div class="register-wrapper">
+        
+        <!-- ============================================
+             TARJETA DE REGISTRO (FORMULARIO)
+             ============================================ -->
+        <div class="register-card">
+          
+          <!-- HEADER DE LA TARJETA -->
+          <div class="card-header">
+            
+            <!-- Indicador de pasos (solo visual, no funcional) -->
+            <div class="step-indicator">
+              <div class="step active">
+                <span class="step-number">1</span>
+                <span class="step-label">Información Personal</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="step">
+                <span class="step-number">2</span>
+                <span class="step-label">Verificación</span>
+              </div>
+            </div>
+            
+            <!-- Título dinámico: cambia según el modo (adminMode) -->
+            <h2 class="card-title">{{ adminMode ? 'Dar de Alta Administrador' : 'Crear Cuenta Premium' }}</h2>
+            <!-- Subtítulo dinámico -->
+            <p class="card-subtitle">{{ adminMode ? 'Crea una nueva cuenta de administrador' : 'Completá tus datos para acceder a beneficios exclusivos' }}</p>
+          </div>
+
+          <!-- ============================================
+               FORMULARIO DE REGISTRO
+               ============================================ -->
+          <form class="register-form" [formGroup]="registerForm" (ngSubmit)="onRegister()">
+            
+            <!-- SECCIÓN 1: INFORMACIÓN PERSONAL -->
+            <div class="form-section">
+              <h4 class="section-title">
+                <i class="icon-user-circle" aria-hidden="true"></i>
+                Información Personal
+              </h4>
+              
+              <!-- Fila 1: DNI y Teléfono -->
+              <div class="form-row">
+                
+                <!-- Campo DNI -->
+                <div class="form-group">
+                  <label for="dni" class="form-label">
+                    <i class="icon-id-card" aria-hidden="true"></i>
+                    DNI *
+                  </label>
+                  <input 
+                    type="text" 
+                    id="dni" 
+                    formControlName="dni" 
+                    placeholder="Ej: 40123456"
+                    class="form-input"
+                    [class.error]="registerForm.get('dni')?.invalid && registerForm.get('dni')?.touched">
+                  
+                  <!-- Mensaje de error para DNI -->
+                  @if (registerForm.get('dni')?.invalid && registerForm.get('dni')?.touched) {
+                    <div class="error-message">
+                      <i class="icon-warning" aria-hidden="true"></i>
+                      El DNI debe tener al menos 7 dígitos
+                    </div>
+                  }
+                </div>
+
+                <!-- Campo Teléfono -->
+                <div class="form-group">
+                  <label for="telefono" class="form-label">
+                    <i class="icon-phone" aria-hidden="true"></i>
+                    Teléfono *
+                  </label>
+                  <input 
+                    type="tel" 
+                    id="telefono" 
+                    formControlName="telefono" 
+                    placeholder="Ej: 3416123456"
+                    class="form-input"
+                    [class.error]="registerForm.get('telefono')?.invalid && registerForm.get('telefono')?.touched">
+                  
+                  <!-- Mensaje de error para Teléfono -->
+                  @if (registerForm.get('telefono')?.invalid && registerForm.get('telefono')?.touched) {
+                    <div class="error-message">
+                      <i class="icon-warning" aria-hidden="true"></i>
+                      Ingresa un número de teléfono válido
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Fila 2: Nombre y Apellido -->
+              <div class="form-row">
+                
+                <!-- Campo Nombre -->
+                <div class="form-group">
+                  <label for="nombre" class="form-label">
+                    <i class="icon-user" aria-hidden="true"></i>
+                    Nombre *
+                  </label>
+                  <input 
+                    type="text" 
+                    id="nombre" 
+                    formControlName="nombre" 
+                    placeholder="Tu nombre"
+                    class="form-input"
+                    [class.error]="registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched">
+                  
+                  <!-- Mensaje de error para Nombre -->
+                  @if (registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched) {
+                    <div class="error-message">
+                      <i class="icon-warning" aria-hidden="true"></i>
+                      El nombre es obligatorio
+                    </div>
+                  }
+                </div>
+
+                <!-- Campo Apellido -->
+                <div class="form-group">
+                  <label for="apellido" class="form-label">
+                    <i class="icon-users" aria-hidden="true"></i>
+                    Apellido *
+                  </label>
+                  <input 
+                    type="text" 
+                    id="apellido" 
+                    formControlName="apellido" 
+                    placeholder="Tu apellido"
+                    class="form-input"
+                    [class.error]="registerForm.get('apellido')?.invalid && registerForm.get('apellido')?.touched">
+                  
+                  <!-- Mensaje de error para Apellido -->
+                  @if (registerForm.get('apellido')?.invalid && registerForm.get('apellido')?.touched) {
+                    <div class="error-message">
+                      <i class="icon-warning" aria-hidden="true"></i>
+                      El apellido es obligatorio
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 2: SEGURIDAD (CONTRASEÑAS) -->
+            <div class="form-section">
+              <h4 class="section-title">
+                <i class="icon-shield" aria-hidden="true"></i>
+                Seguridad
+              </h4>
+              
+              <!-- Campo Contraseña -->
+              <div class="form-group">
+                <label for="password" class="form-label">
+                  <i class="icon-lock" aria-hidden="true"></i>
+                  Contraseña *
+                </label>
+                
+                <!-- Contenedor con input y botón toggle (mostrar/ocultar) -->
+                <div class="password-container">
+                  <input 
+                    [type]="showPassword ? 'text' : 'password'" 
+                    id="password" 
+                    formControlName="password" 
+                    placeholder="Mínimo 6 caracteres"
+                    class="form-input"
+                    [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+                  
+                  <!-- Botón para mostrar/ocultar contraseña -->
+                  <button type="button" class="password-toggle" (click)="togglePasswordVisibility('password')">
+                    <span class="password-toggle-text">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</span>
+                  </button>
+                </div>
+                
+                <!-- Mensaje de error para contraseña -->
+                @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+                  <div class="error-message">
+                    <i class="icon-warning" aria-hidden="true"></i>
+                    La contraseña debe tener al menos 6 caracteres
+                  </div>
+                }
+                
+                <!-- Indicador de fortaleza de contraseña (débil/media/fuerte) -->
+                <div class="password-strength">
+                  <div class="strength-bar" [class]="getPasswordStrength()"></div>
+                  <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+                </div>
+              </div>
+
+              <!-- Campo Confirmar Contraseña -->
+              <div class="form-group">
+                <label for="confirmPassword" class="form-label">
+                  <i class="icon-lock-check" aria-hidden="true"></i>
+                  Confirmar Contraseña *
+                </label>
+                
+                <!-- Contenedor con input y botón toggle -->
+                <div class="password-container">
+                  <input 
+                    [type]="showConfirmPassword ? 'text' : 'password'" 
+                    id="confirmPassword" 
+                    formControlName="confirmPassword" 
+                    placeholder="Repetí tu contraseña"
+                    class="form-input"
+                    [class.error]="registerForm.hasError('mismatch') && registerForm.get('confirmPassword')?.touched">
+                  
+                  <!-- Botón toggle para confirmación -->
+                  <button type="button" class="password-toggle" (click)="togglePasswordVisibility('confirmPassword')">
+                    <span class="password-toggle-text">{{ showConfirmPassword ? 'Ocultar' : 'Mostrar' }}</span>
+                  </button>
+                </div>
+                
+                <!-- Mensaje de error si las contraseñas no coinciden -->
+                @if (registerForm.hasError('mismatch') && registerForm.get('confirmPassword')?.touched) {
+                  <div class="error-message">
+                    <i class="icon-warning" aria-hidden="true"></i>
+                    Las contraseñas no coinciden
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- SECCIÓN 3: TÉRMINOS Y CONDICIONES (solo para clientes) -->
+            <div class="form-section">
+              <div class="terms-agreement" *ngIf="!adminMode">
+                <!-- Checkbox de términos (solo visual, no funcional en este código) -->
+                <label class="checkbox-container">
+                  <input type="checkbox" id="terms" required>
+                  <span class="checkmark"></span>
+                  <span class="terms-text">
+                    Acepto los 
+                    <a href="#" class="terms-link">Términos de Servicio</a> 
+                    y la 
+                    <a href="#" class="terms-link">Política de Privacidad</a>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- BOTÓN DE REGISTRO (principal) -->
+            <button 
+              type="submit" 
+              class="btn btn-primary btn-full btn-large"
+              [disabled]="registerForm.invalid || loading"
+              [class.loading]="loading">
+              
+              <!-- Contenido del botón (cambia según estado loading) -->
+              <span class="btn-content">
+                @if (!loading) {
+                  <span>
+                    <i class="icon-user-plus" aria-hidden="true"></i>
+                    {{ adminMode ? 'Crear Administrador' : 'Crear Cuenta Premium' }}
+                  </span>
+                }
+                @if (loading) {
+                  <span>
+                    <i class="icon-spinner" aria-hidden="true"></i>
+                    Creando tu cuenta...
+                  </span>
+                }
+              </span>
+            </button>
+
+            <!-- ENLACE A LOGIN (para quienes ya tienen cuenta) -->
+            <div class="auth-redirect">
+              <p>¿Ya tenés una cuenta? 
+                <a routerLink="/" class="login-link">
+                  <i class="icon-login" aria-hidden="true"></i>
+                  Iniciar Sesión
+                </a>
+              </p>
+            </div>
+          </form>
+        </div>
+</div>
